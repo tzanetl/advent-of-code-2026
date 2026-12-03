@@ -17,7 +17,7 @@ struct Args {
 
 fn input_for_the_day(day: u8, full: bool) -> String {
     let file_name = if full { "full.txt" } else { "sample.txt" };
-    let s = format!("{}/../day_{:0>2}/{}", file!(), day, file_name);
+    let s = format!("{}/../../inputs/day_{:0>2}/{}", file!(), day, file_name);
     let file_path = path::Path::new(&s);
     fs::read_to_string(file_path).unwrap()
 }
