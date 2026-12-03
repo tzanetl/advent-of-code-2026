@@ -12,4 +12,7 @@ pub fn run(lines: &[&str]) {
 
     let result_1: usize = pairs[(pairs.len() - 3)..].iter().fold(1, |acc, item| acc * item.0);
     println!("Result for part 1: {}", result_1);
+
+    let result_2: usize = pairs[..3].iter().fold(1, |acc, item| acc * item.0);
+    println!("Result for part 1: {}", result_2);
 }
