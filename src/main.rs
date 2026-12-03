@@ -1,0 +1,42 @@
+use std::{fs, path};
+
+use clap::Parser;
+
+mod day_01;
+
+#[derive(Parser, Debug)]
+#[command(version, about, long_about = None)]
+struct Args {
+    /// Day of AOC, defaults to last day implemented
+    #[arg(long, default_value_t = u8::MAX)]
+    day: u8,
+    /// Run full individual input, defaults to example input
+    #[arg(short, long, default_value_t = false)]
+    full: bool,
+}
+
+fn input_for_the_day(day: u8, full: bool) -> String {
+    let file_name = if full { "full.txt" } else { "sample.txt" };
+    let s = format!("{}/../day_{:0>2}/{}", file!(), day, file_name);
+    let file_path = path::Path::new(&s);
+    fs::read_to_string(file_path).unwrap()
+}
+
+fn main() {
+    let args = Args::parse();
+    dbg!(&args);
+
+    let day_function_refs = [day_01::run];
+
+    let target =
+        day_function_refs.get((args.day - 1) as usize).unwrap_or(day_function_refs.last().unwrap());
+
+    let input = if args.day as usize > day_function_refs.len() {
+        input_for_the_day(day_function_refs.len() as u8, args.full)
+    } else {
+        input_for_the_day(args.day, args.full)
+    };
+    let lines: Vec<&str> = input.lines().collect();
+
+    target(&lines);
+}
