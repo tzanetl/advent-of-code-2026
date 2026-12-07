@@ -8,12 +8,15 @@ mod day_02;
 #[derive(Parser, Debug)]
 #[command(version, about, long_about = None)]
 struct Args {
-    /// Day of AOC, defaults to last day implemented
+    /// Day of AOC, defaults to last day implemented.
     #[arg(long, default_value_t = u8::MAX)]
     day: u8,
-    /// Run full individual input, defaults to example input
+    /// Run full individual input, defaults to example input.
     #[arg(short, long, default_value_t = false)]
     full: bool,
+    /// Process given input, overrides the --full flag.
+    #[arg(short, long)]
+    input: Option<String>,
 }
 
 fn input_for_the_day(day: u8, full: bool) -> String {
@@ -30,7 +33,9 @@ fn main() {
     let target =
         day_function_refs.get((args.day - 1) as usize).unwrap_or(day_function_refs.last().unwrap());
 
-    let input = if args.day as usize > day_function_refs.len() {
+    let input = if let Some(cli_input) = args.input {
+        cli_input
+    } else if args.day as usize > day_function_refs.len() {
         input_for_the_day(day_function_refs.len() as u8, args.full)
     } else {
         input_for_the_day(args.day, args.full)
