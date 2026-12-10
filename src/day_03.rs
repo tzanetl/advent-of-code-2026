@@ -52,7 +52,7 @@ impl Forest {
         forest
     }
 
-    fn analyze_row(&self, row: usize) -> usize {
+    fn analyse_row(&self, row: usize) -> usize {
         let mut squares = 0;
         let mut corners: Vec<usize> = vec![];
 
@@ -78,7 +78,82 @@ impl Forest {
     fn count_squares(&self) -> usize {
         let mut squares = 0;
         for row in 0..self.height {
-            squares += self.analyze_row(row);
+            squares += self.analyse_row(row);
+        }
+
+        return squares;
+    }
+
+    fn check_rotated_corners(
+        &self,
+        row_right: usize,
+        col_right: usize,
+        right: usize,
+        down: usize,
+    ) -> bool {
+        // Bottom corner
+        let row_down = row_right + right;
+        let col_down = if let Some(col) = col_right.checked_sub(down) {
+            col
+        } else {
+            return false;
+        };
+        if !self.is_tree(row_down, col_down).unwrap_or(false) {
+            return false;
+        }
+
+        // Left corner
+        let row_left = row_down - down;
+        let col_left = if let Some(col) = col_down.checked_sub(right) {
+            col
+        } else {
+            return false;
+        };
+        self.is_tree(row_left, col_left).unwrap_or(false)
+    }
+
+    fn analyse_sector(&self, row_top: usize, col_top: usize) -> usize {
+        let mut squares = 0;
+
+        for col_right in (col_top + 1)..self.width {
+            let range = self.height - row_top;
+            // +1 not needed for end of range..I think
+            for row_right in (row_top)..(row_top + range) {
+                if !self.is_tree(row_right, col_right).unwrap_or(false) {
+                    continue;
+                }
+                let right = col_right - col_top;
+                let down = row_right - row_top;
+                if self.check_rotated_corners(row_right, col_right, right, down) {
+                    squares += 1;
+                }
+            }
+        }
+
+        return squares;
+    }
+
+    fn analyse_row_angled(&self, row: usize) -> usize {
+        let mut squares = 0;
+
+        let mut col: usize = 0;
+        while col < self.width {
+            if !self.is_tree(row, col).unwrap() {
+                col += 1;
+                continue;
+            }
+            squares += self.analyse_sector(row, col);
+            col += 1;
+        }
+
+        return squares;
+    }
+
+    fn count_squares_angled(&self) -> usize {
+        let mut squares = 0;
+
+        for row in 0..self.height {
+            squares += self.analyse_row_angled(row);
         }
 
         return squares;
@@ -95,7 +170,9 @@ pub fn run(lines: &[&str]) {
             forest.pprint();
         }
         let squares = forest.count_squares();
-        println!("Squares in forest: {}", squares);
+        let squares_angled = forest.count_squares_angled();
+        println!("Squares in forest       : {}", squares);
+        println!("Angled squares in forest: {}", squares_angled);
         println!();
     }
 }
