@@ -53,6 +53,9 @@ fn count_shortest(lines: &[&str]) -> usize {
 pub fn run(lines: &[&str]) {
     let number_of_instructions = count_shortest(lines);
     println!("Number of instructions: {number_of_instructions}");
+    let joined = lines.join("");
+    let instructions_on_joined = shortest_pattern(&joined);
+    println!("Number of instructions on a joined barcode: {instructions_on_joined}");
 }
 
 #[cfg(test)]
