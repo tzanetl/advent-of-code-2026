@@ -1,4 +1,7 @@
-use std::{collections::HashSet, str::Chars};
+use std::{
+    collections::{HashSet, VecDeque},
+    str::Chars,
+};
 
 fn join(values: &[u8]) -> usize {
     values.iter().fold(0, |acc, v| acc * 10 + (*v as usize))
@@ -120,29 +123,48 @@ impl<'a> Scanner<'a> {
 #[derive(Debug)]
 struct Machine {
     digits: Vec<u8>,
+    width: usize,
 }
 
 impl Machine {
-    fn new(initial: u8) -> Self {
-        Self { digits: vec![initial] }
+    fn new(initial: usize, width: usize) -> Self {
+        let new_digits = separate(initial);
+        let mut new = Self { digits: vec![0], width };
+        new.try_update(new_digits);
+        new
+    }
+
+    fn try_update(&mut self, new_digits: Vec<u8>) {
+        if new_digits.len() > self.width {
+            return;
+        }
+        self.digits = new_digits;
     }
 
     fn as_usize(&self) -> usize {
+        if self.digits.len() > self.width {
+            panic!("Too many digits {:?}", self.digits);
+        }
+
         join(&self.digits)
     }
 
     fn input(&mut self, operator: Operator) {
         match operator {
-            Operator::Append(value) => self.digits.push(value),
+            Operator::Append(value) => {
+                if self.digits.len() < self.width {
+                    self.digits.push(value)
+                }
+            }
             Operator::Multiply(value) => {
                 let number = self.as_usize();
                 let result = number * value as usize;
-                self.digits = separate(result);
+                self.try_update(separate(result));
             }
             Operator::Divide(value) => {
                 let number = self.as_usize();
                 let result = number / value as usize;
-                self.digits = separate(result);
+                self.try_update(separate(result));
             }
             Operator::Replace(from, to) => {
                 self.digits =
@@ -150,8 +172,8 @@ impl Machine {
             }
             Operator::Octal => {
                 let number = self.as_usize();
-                let octal = to_octal(number);
-                self.digits = separate(octal);
+                let result = to_octal(number);
+                self.try_update(separate(result));
             }
             Operator::Backspace => {
                 self.digits.pop();
@@ -167,7 +189,7 @@ fn combinations_of_three_operators(operators: &[Operator], initial: u8) -> HashS
     let mut numbers = HashSet::from([initial as usize]);
 
     for (first, second) in itertools::iproduct!(operators, operators) {
-        let mut machine = Machine::new(initial);
+        let mut machine = Machine::new(initial as usize, usize::MAX);
 
         machine.input(*first);
         numbers.insert(machine.as_usize());
@@ -187,7 +209,7 @@ fn sum_of_three_operator_combinations(line: &str) -> usize {
         .iter()
         .filter_map(|operator| match operator {
             Operator::Append(value) => Some(*value),
-            Operator::Replace(_, value) => Some(*value),
+            Operator::Replace(initial, value) if initial == &0 => Some(*value),
             _ => None,
         })
         .collect();
@@ -200,9 +222,40 @@ fn sum_of_three_operator_combinations(line: &str) -> usize {
     numbers.into_iter().sum()
 }
 
+fn sum_of_four_digit_combinations(line: &str) -> usize {
+    let mut scanner = Scanner::new(line);
+    let operators: Vec<Operator> = std::iter::from_fn(|| scanner.scan_next()).collect();
+
+    let mut queue: VecDeque<usize> = operators
+        .iter()
+        .filter_map(|operator| match operator {
+            Operator::Append(value) => Some(*value as usize),
+            Operator::Replace(initial, value) if initial == &0 => Some(*value as usize),
+            _ => None,
+        })
+        .collect();
+
+    let mut numbers: HashSet<usize> = HashSet::new();
+    queue.iter().map(|value| numbers.insert(*value as usize)).last();
+
+    while let Some(initial) = queue.pop_front() {
+        for operator in &operators {
+            let mut machine = Machine::new(initial, 4);
+            machine.input(*operator);
+            let value = machine.as_usize();
+            if numbers.insert(value) {
+                queue.push_back(value);
+            }
+        }
+    }
+    numbers.into_iter().sum()
+}
+
 pub fn run(lines: &[&str]) {
     let combination_sum: usize = sum_of_three_operator_combinations(lines[0]);
     println!("Sum of all three operator combinations: {combination_sum}");
+    let four_digit_sum: usize = sum_of_four_digit_combinations(lines[0]);
+    println!("Sum of all four digit numbers: {four_digit_sum}");
 }
 
 #[cfg(test)]
