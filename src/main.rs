@@ -7,6 +7,7 @@ mod day_02;
 mod day_03;
 mod day_04;
 mod day_05;
+mod day_06;
 
 #[derive(Parser, Debug)]
 #[command(version, about, long_about = None)]
@@ -32,7 +33,8 @@ fn input_for_the_day(day: u8, full: bool) -> String {
 fn main() {
     let args = Args::parse();
 
-    let day_function_refs = [day_01::run, day_02::run, day_03::run, day_04::run, day_05::run];
+    let day_function_refs =
+        [day_01::run, day_02::run, day_03::run, day_04::run, day_05::run, day_06::run];
     let target =
         day_function_refs.get((args.day - 1) as usize).unwrap_or(day_function_refs.last().unwrap());
 
