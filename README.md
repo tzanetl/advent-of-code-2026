@@ -22,7 +22,7 @@ Setup for the included library is Windows specific.
 - [x] Day 06 Part 2
 - [x] Day 07 Part 1
 - [ ] Day 07 Part 2
-- [ ] Day 08 Part 1
+- [x] Day 08 Part 1
 - [ ] Day 08 Part 2
 - [ ] Day 09 Part 1
 - [ ] Day 09 Part 2
