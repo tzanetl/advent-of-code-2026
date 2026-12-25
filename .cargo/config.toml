@@ -1,0 +1,3 @@
+[env]
+Z3_LIBRARY_PATH_OVERRIDE="./lib/z3-4.15.2-x64-win/bin/"
+Z3_SYS_Z3_HEADER="./lib/z3-4.15.2-x64-win/include/z3.h"
